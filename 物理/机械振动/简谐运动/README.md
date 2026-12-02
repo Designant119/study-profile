@@ -1,0 +1,67 @@
+# 简谐运动
+
+- 学科：物理 / 章节：机械振动
+- 状态：持续
+- 更新：2026-12-02
+
+## 我会怎么错
+
+- 位移从最大位移处开始量，不是从平衡位置
+- 以为弹簧振子的周期跟振幅有关，$A$ 大 $T$ 就大
+- 以为单摆周期跟摆球质量有关
+- 算 $x=\frac A2$ 的速度，直接写 $\frac12A\omega$
+- 竖直悬挂的弹簧，以为重力让 $T$ 也变了
+
+## 正确怎么走
+
+一句话判据：**回复力能不能写成 $F=-kx$，且 $k$ 是常量**。能，才是简谐运动。
+
+公式链一条推到底，别分段背：
+
+$$F=-kx\ \Rightarrow\ ma=-kx\ \Rightarrow\ a=-\frac{k}{m}x$$
+
+$a$ 与 $x$ 成正比、方向相反，这是圆周运动投影的特征，于是
+
+$$\omega^2=\frac{k}{m}\ \Rightarrow\ \omega=\sqrt{\frac{k}{m}}\ \Rightarrow\ T=\frac{2\pi}{\omega}=2\pi\sqrt{\frac{m}{k}}$$
+
+运动学三式配套写：
+
+$$x=A\sin(\omega t+\varphi),\quad v=A\omega\cos(\omega t+\varphi),\quad a=-\omega^2x$$
+
+极值：$v_{\max}=A\omega$，$a_{\max}=\omega^2A$。
+
+能量：
+
+$$E=\frac12kA^2=\frac12mv^2+\frac12kx^2$$
+
+任意位置速度：$v=\omega\sqrt{A^2-x^2}$，所以 $x=\frac A2$ 时 $v=\frac{\sqrt3}{2}A\omega$，不是一半。
+
+单摆（$\theta<5^\circ$）：
+
+$$T=2\pi\sqrt{\frac{l}{g}}$$
+
+与摆球质量、振幅都无关，只跟摆长和 $g$ 有关。
+
+对称性：关于平衡位置对称的两点速率相等、用时相等；平衡位置到 $\frac A2$ 用 $\frac{T}{12}$，$\frac A2$ 到 $A$ 用 $\frac{T}{6}$。
+
+受迫振动频率等于驱动力频率；驱动频率等于固有频率时振幅最大，叫共振。
+
+竖直弹簧振子：重力只把平衡位置下移 $x_0=\frac{mg}{k}$，$k$ 不变，所以 $T=2\pi\sqrt{\frac mk}$ 不变。
+
+## 典型题
+
+弹簧振子 $A=4\ \mathrm{cm}$，$T=0.4\ \mathrm{s}$，从平衡位置开始计时。
+
+1. 走到 $x=2\ \mathrm{cm}$ 用多久？答 $\frac{T}{12}=\frac{0.4}{12}\approx0.033\ \mathrm{s}$
+2. 此时速度多大？$\omega=\frac{2\pi}{T}=5\pi\ \mathrm{rad/s}$，$v=\frac{\sqrt3}{2}A\omega$，不要写 $\frac12A\omega$
+
+## 自测
+
+- 合上书，从 $F=-kx$ 一路推到 $T=2\pi\sqrt{m/k}$，中间不许跳
+- 说出 $x=\frac A2$ 处 $v$ 为什么不是 $\frac12A\omega$
+- 画出 $x$、$v$、$a$ 三条图，标清谁比谁超前 $\frac\pi2$
+
+## 相关
+
+- [返回章节](../README.md)
+- [公式现推链条](../../公式记忆/公式现推链条/)
