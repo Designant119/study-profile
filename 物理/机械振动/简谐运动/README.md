@@ -55,6 +55,16 @@ $$T=2\pi\sqrt{\frac{l}{g}}$$
 1. 走到 $x=2\ \mathrm{cm}$ 用多久？答 $\frac{T}{12}=\frac{0.4}{12}\approx0.033\ \mathrm{s}$
 2. 此时速度多大？$\omega=\frac{2\pi}{T}=5\pi\ \mathrm{rad/s}$，$v=\frac{\sqrt3}{2}A\omega$，不要写 $\frac12A\omega$
 
+
+### 补：同样是走 A/2，时间一样吗
+
+弹簧振子周期 $T$、振幅 $A$。$t_1$＝从平衡位置到 $x=\frac A2$ 的最短时间，$t_2$＝从最大位移处到 $x=\frac A2$ 的最短时间（选 B，$t_1<t_2$）
+
+- 平衡位置起：$x=A\sin\omega t$，$\sin\omega t=\frac12\Rightarrow \omega t_1=\frac\pi6\Rightarrow t_1=\frac{T}{12}$
+- 最大位移起：$x=A\cos\omega t$，$\cos\omega t=\frac12\Rightarrow \omega t_2=\frac\pi3\Rightarrow t_2=\frac{T}{6}$
+- $t_2=2t_1$，因为靠近平衡位置速度快、靠近端点速度趋零
+- 坑：以为"都走 $\frac A2$ 距离，时间该相等"，把简谐运动当匀速
+
 ## 自测
 
 - 合上书，从 $F=-kx$ 一路推到 $T=2\pi\sqrt{m/k}$，中间不许跳
