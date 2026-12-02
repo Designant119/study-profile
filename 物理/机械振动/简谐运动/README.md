@@ -88,6 +88,17 @@ $$T=2\pi\sqrt{\frac{l}{g}}$$
 - $t=0.125\ \mathrm{s}=\frac T8$：$\theta=\frac\pi4+\frac\pi2=\frac{3\pi}4$，$x=10\cdot\frac{\sqrt2}2\approx7.07\ \mathrm{cm}$，不是 5 cm
 - 反过来：$x=5\ \mathrm{cm}$ 需 $\theta=\frac{5\pi}6$，$t=\frac16\ \mathrm{s}$
 
+
+### 补：只给三个时刻位移，多选振幅与周期
+
+$t=0$ 时 $x=-0.1\ \mathrm{m}$，$t=\frac43\ \mathrm{s}$ 与 $t=4\ \mathrm{s}$ 时 $x=0.1\ \mathrm{m}$（多选，答 A、C）
+
+- 振幅两种可能：$A=0.1$（$\pm0.1$ 是端点）或 $A=0.2$（$\pm0.1=\pm\frac A2$）
+- $A=0.1$：$-A\to +A$ 是半周期，$\frac T2=\frac43\Rightarrow T=\frac83$；$t=4-\frac43=\frac83$ 恰好一个周期 → **A 对**
+- $A=0.2$：$t=0$ 相位 $-\frac\pi6$，$t=\frac43$ 相位 $\frac{5\pi}6$，差 $\pi$ 也是半周期 → $T=\frac83$；$t=4$ 再转 $\frac32$ 圈落回 $\frac{5\pi}6$ → **C 对**
+- $T=8$ 时 $t=\frac43$ 的 $\omega t=\frac\pi3$：$A=0.1$ 得 $-0.05$，$A=0.2$ 得 $0$，都对不上 $0.1$，B、D 排除
+- 坑：默认 $A=0.1$，忘了它可能只是 $\frac A2$
+
 ## 自测
 
 - 合上书，从 $F=-kx$ 一路推到 $T=2\pi\sqrt{m/k}$，中间不许跳
