@@ -77,6 +77,17 @@ $$T=2\pi\sqrt{\frac{l}{g}}$$
 - 路程：$2\times4A=80\sqrt2\approx113.1$，再加 $10$ → **约 $123\ \mathrm{cm}$**
 - 坑：位移要带方向、路程才是累计长度；17 s 不能直接当"走了 3A"
 
+
+### 补：B、C 为端点，从 B 起计时的表达式判断题
+
+小球以 $O$ 为平衡位置在 $B$、$C$ 间振动，$BC=20\ \mathrm{cm}$，从 $B$ 开始计时，$t=0.5\ \mathrm{s}$ 首次到 $C$，$x=A\sin(\frac{2\pi}{T}t+\varphi_0)$（选 C）
+
+- 振幅：$B,C$ 是两端，间距 20 → $A=10\ \mathrm{cm}$（B 错，把端点间距当振幅）
+- 周期：$B\to C$ 是半个周期，$\frac T2=0.5$ → $T=1\ \mathrm{s}$（A 错，把半周期当周期）
+- 初相：$t=0$ 在 $B$，$B$ 在正方向 → $x_0=+A$ → $\varphi_0=\frac\pi2$（C 对）
+- $t=0.125\ \mathrm{s}=\frac T8$：$\theta=\frac\pi4+\frac\pi2=\frac{3\pi}4$，$x=10\cdot\frac{\sqrt2}2\approx7.07\ \mathrm{cm}$，不是 5 cm
+- 反过来：$x=5\ \mathrm{cm}$ 需 $\theta=\frac{5\pi}6$，$t=\frac16\ \mathrm{s}$
+
 ## 自测
 
 - 合上书，从 $F=-kx$ 一路推到 $T=2\pi\sqrt{m/k}$，中间不许跳
