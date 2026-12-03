@@ -128,3 +128,14 @@ $T=12\,\text{s}$，$A=1.2\,\text{m}$，36 s 后向右偏 0.6 m，判断说法（
 - 再走 $4\,\text{s}=\frac T3$：朝 $A$ 走到 $\frac{5\pi}{6}$ 仍在 $+\frac A2$；朝平衡走到 $\frac{3\pi}{2}$ 到 $-A$
 - 未给速度方向 → 只能说"可能"到向左 1.2 m，选 C 不选 D
 - 口诀："可能"= 方向未知，"一定"= 方向已知
+
+### 代入 $x=A\sin(\omega t+\varphi)$ 的三步模板（以树梢题为例）
+
+1. **定 $\omega$**：$\omega=\frac{2\pi}{T}=\frac{2\pi}{12}=\frac{\pi}{6}$
+2. **定 $\varphi$**：用某时刻的位移代，$1.2\sin\varphi=0.6\Rightarrow\sin\varphi=\frac12\Rightarrow\varphi=\frac\pi6$ 或 $\frac{5\pi}{6}$
+3. **代目标 $t$**：$\omega t=\frac{\pi}{6}\times4=\frac{2\pi}{3}$，两种 $\varphi$ 各算一遍
+   - $\frac\pi6+\frac{2\pi}{3}=\frac{5\pi}{6}$ → $x=+0.6$
+   - $\frac{5\pi}{6}+\frac{2\pi}{3}=\frac{3\pi}{2}$ → $x=-1.2$
+4. **分辨 $\varphi$**：看 $v=A\omega\cos\varphi$ 的正负。没给速度方向，两个都留 → "可能"
+
+> 要点：三角方程一解出两个角，物理上就是两个起始方向，不能只取一个。
