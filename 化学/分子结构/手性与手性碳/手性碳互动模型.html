@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手性碳 · 互动模型</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f7f5ef; --card:#ffffff; --ink:#20242c; --muted:#6b6f78;
+  --line:#e4ddce; --accent:#c2410c; --accent-soft:#fdf3ec; --ok:#2f7d5a; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.top{
+  position:sticky; top:0; z-index:30;
+  background:rgba(247,245,239,.94); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:12px 16px 0;
+}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:900;letter-spacing:.5px}
+.brand em{font-style:normal;color:var(--accent)}
+.tabs{margin-left:auto;display:flex;gap:6px;background:#efeae0;padding:4px;border-radius:12px}
+.tab{
+  border:0;background:transparent;color:#5d6169;font-family:inherit;font-size:14px;font-weight:700;
+  padding:8px 14px;border-radius:9px;cursor:pointer;transition:.18s;
+}
+.tab.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+main{max-width:1080px;margin:0 auto;padding:16px 16px 40px;min-height:calc(100vh - 190px)}
+.view[hidden]{display:none}
+
+.stage-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stage{
+  position:relative;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;aspect-ratio:1/1;
+}
+.stage canvas{display:block;width:100%;height:100%;max-width:100%;cursor:grab;touch-action:none}
+.stage canvas:active{cursor:grabbing}
+.badge{
+  position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);
+  border:1px solid var(--line);border-radius:8px;padding:3px 9px;
+  font-size:12px;font-weight:700;color:#5d6169;
+}
+.badge.mir{color:#8a5a2b;border-color:#e6cbb0;background:#fdf6ee}
+
+.verdict{
+  margin-top:12px;border-radius:16px;padding:15px 18px;border:1px solid var(--line);
+  background:var(--card);transition:.25s;
+}
+.verdict .v-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v-tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:7px;background:#efeae0;color:#5d6169}
+.v-main{font-size:20px;font-weight:900}
+.verdict.yes{background:#f1f8f3;border-color:#c7e0cf}
+.verdict.yes .v-main{color:var(--ok)}
+.verdict.no{background:#fdf6ec;border-color:#ecd7bb}
+.verdict.no .v-main{color:#a1601a}
+.verdict p{margin:8px 0 0;font-size:14.5px;line-height:1.65;color:#4b5058}
+.verdict code{
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+  font-family:ui-monospace,Menlo,monospace;font-size:13px;
+}
+
+.panel{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.row-label{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.4px;margin-bottom:9px}
+.palette{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:8px 12px;
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;gap:7px;transition:.15s;
+}
+.chip:hover{border-color:#cfc6b4}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.slot{
+  min-width:0;
+  border:1.5px dashed #d8d0be;background:#fbf9f4;border-radius:13px;padding:12px 6px;
+  cursor:pointer;text-align:center;font-family:inherit;transition:.16s;
+}
+.slot .s-k{display:block;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.5px}
+.slot .s-v{display:block;margin-top:5px;font-size:17px;font-weight:900}
+.slot.on{border-style:solid;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(194,65,12,.1)}
+.slot.dup{border-color:#e08b7a;background:#fdf1ee}
+.slot.dup .s-v{color:var(--bad)}
+
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 15px;
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:.15s;
+}
+.btn:hover{border-color:#cfc6b4}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#a9360a}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin:12px 0 0}
+
+.section{margin-top:22px}
+.section h2{font-size:17px;font-weight:900;margin:0 0 11px;letter-spacing:.5px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mini b{display:block;font-size:15px;color:var(--accent);margin-bottom:6px}
+.mini span{font-size:13.5px;line-height:1.6;color:#4b5058}
+.pit{background:var(--accent-soft);border:1px solid #f0c9ae;border-radius:14px;padding:14px 18px;margin-top:12px}
+.pit ul{margin:0;padding-left:20px}
+.pit li{font-size:14px;line-height:1.75;color:#4b3a2c}
+.pit li b{color:var(--accent)}
+
+/* 练习 */
+.quiz-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.quiz-head .k{font-size:14px;font-weight:800;color:var(--accent)}
+.quiz-head .n{font-size:13px;color:var(--muted);font-weight:700}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.q-formula{
+  font-size:23px;font-weight:900;letter-spacing:.5px;line-height:1.75;
+  font-family:"Noto Serif SC","Songti SC",serif;
+}
+.q-ask{font-size:14px;color:var(--muted);margin:10px 0 0;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt{
+  border:1.5px solid var(--line);background:#fbf9f4;border-radius:12px;padding:13px 14px;
+  font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;
+  text-align:left;transition:.16s;
+}
+.opt:hover{border-color:#cfc6b4;background:#fff}
+.opt.right{background:#f1f8f3;border-color:#7fbd97;color:#1f6b47}
+.opt.wrong{background:#fdf1ee;border-color:#e08b7a;color:#a3341f}
+.opt:disabled{cursor:default;opacity:.95}
+.fb{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.7;display:none}
+.fb.show{display:block}
+.fb.good{background:#f1f8f3;border:1px solid #c7e0cf;color:#205c41}
+.fb.bad{background:#fdf1ee;border:1px solid #f0c8c0;color:#8e3320}
+.fb b{font-weight:900}
+.q-foot{display:flex;justify-content:flex-end;margin-top:14px;gap:9px}
+.dots{display:flex;gap:6px;margin-top:16px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d8d0be;display:block}
+.dots i.on{background:var(--accent)}
+
+footer{max-width:1080px;margin:0 auto;padding:0 16px 34px;color:#8a8f98;font-size:12.5px;line-height:1.7}
+
+@media (max-width:760px){
+  .brand{font-size:17px}
+  .tabs{margin-left:0;width:100%}
+  .tab{flex:1;text-align:center}
+  .stage-wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  main{padding:12px 12px 34px}
+  .stage{border-radius:13px}
+  .badge{font-size:11px;padding:2px 7px;left:7px;top:7px}
+  .verdict .v-main{font-size:18px}
+  .slots{gap:7px}
+  .slot{padding:10px 3px}
+  .slot .s-v{font-size:15px;overflow-wrap:anywhere}
+  .cards{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .q-formula{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">手性碳 <em>·</em> 互动模型</div>
+    <div class="tabs">
+      <button class="tab on" data-view="tetra">四面体模型</button>
+      <button class="tab" data-view="quiz">判定练习</button>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- ===== 视图：四面体模型 ===== -->
+<section class="view" id="view-tetra">
+
+  <div class="stage-wrap">
+    <div class="stage">
+      <canvas id="cvA"></canvas>
+      <div class="badge">原来的</div>
+    </div>
+    <div class="stage">
+      <canvas id="cvB"></canvas>
+      <div class="badge mir">镜子里的</div>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="v-head">
+      <span class="v-tag">当前判断</span>
+      <span class="v-main" id="vMain">手性碳，手性分子</span>
+    </div>
+    <p id="vDesc"></p>
+  </div>
+
+  <div class="panel">
+    <div class="row-label">选一个位置，再点下面的基团</div>
+    <div class="slots" id="slots"></div>
+    <div class="row-label" style="margin-top:18px">基团</div>
+    <div class="palette" id="palette"></div>
+    <div class="btns">
+      <button class="btn primary" id="btnTry">试着让镜像重合</button>
+      <button class="btn" id="btnSpin">自动旋转：开</button>
+      <button class="btn" id="btnRand">随机一套</button>
+      <button class="btn" id="btnReset">回到乳酸</button>
+    </div>
+    <p class="hint">按住模型拖动可以转；左右两个永远一起转。四个位置挂四个不同基团，才叫手性碳。</p>
+  </div>
+
+  <div class="section">
+    <h2>三个不等式</h2>
+    <div class="cards">
+      <div class="mini"><b>手性碳 ≠ 手性分子</b><span>内消旋酒石酸有两个手性碳，分子内有对称面，整体不手性。</span></div>
+      <div class="mini"><b>没手性碳 ≠ 不手性</b><span>联苯型、丙二烯型靠轴产生手性，一个手性碳都没有。</span></div>
+      <div class="mini"><b>顺反异构 ≠ 手性</b><span>顺反讲双键两端排布，手性讲镜像能不能重合，两码事。</span></div>
+    </div>
+    <div class="pit">
+      <ul>
+        <li><b>双键碳、三键碳不可能是手性碳</b>：sp² 只挂三个基团，sp 只挂两个，凑不满四个。</li>
+        <li><b>长得像 ≠ 一样</b>：−CH₃ 和 −CH₂CH₃ 是两个不同基团，能当两个人。</li>
+        <li><b>环上的碳要绕两圈比</b>：左右两条路完全一样，就不算手性碳。</li>
+        <li><b>孤对电子也算一份</b>：亚砜 R−S(=O)−R′ 的硫，三根键加一对孤对，四样不同就有手性。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：判定练习 ===== -->
+<section class="view" id="view-quiz" hidden>
+  <div class="quiz-head">
+    <span class="k">判定练习</span>
+    <span class="n" id="qIdx">第 1 / 5 题</span>
+  </div>
+  <div class="qcard">
+    <div class="q-formula" id="qFormula"></div>
+    <p class="q-ask">这个分子有几个手性碳？它是不是手性分子？</p>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="q-foot">
+      <button class="btn" id="btnNext" style="display:none">下一题</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="section">
+    <h2>拿不准就照这个走</h2>
+    <div class="pit" style="background:#fff;border-color:var(--line)">
+      <ul>
+        <li><b>第一步 找 sp³ 碳</b>：双键碳、三键碳直接跳过，它们挂不满四个基团。</li>
+        <li><b>第二步 写四个基团</b>：逐个核对，有没有两个一模一样。全不同才是手性碳。</li>
+        <li><b>第三步 看整个分子</b>：画平面结构，找对称面或对称中心。找得到，分子就不手性。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>手性碳模型 · 判断顺序：先数手性碳，再看整个分子有没有对称面。</footer>
+
+<script>
+/* =========================================================
+   3D 引擎：手写旋转 + 透视投影，不依赖任何库
+   ========================================================= */
+const TETRA = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(function(v){
+  const l = Math.hypot(v[0],v[1],v[2]);
+  return [v[0]/l, v[1]/l, v[2]/l];
+});
+
+const GROUPS = {
+  H:    {label:'H',    color:'#c9ced6', r:0.60},
+  CH3:  {label:'CH₃',  color:'#3f4650', r:0.86},
+  OH:   {label:'OH',   color:'#d64545', r:0.70},
+  COOH: {label:'COOH', color:'#2f7d8c', r:0.94},
+  Cl:   {label:'Cl',   color:'#4f9350', r:0.76},
+  NH2:  {label:'NH₂',  color:'#3b6bc4', r:0.78},
+  Ph:   {label:'Ph',   color:'#7a4f9e', r:0.92}
+};
+const ORDER = ['H','CH3','OH','COOH','Cl','NH2','Ph'];
+
+const state = {
+  groups: ['H','CH3','OH','COOH'],   // 乳酸型
+  activeSlot: 0,
+  yaw: 1.4,
+  pitch: -0.16,
+  spinning: true,
+  drag: null,
+  flash: 0
+};
+
+/* ---- 旋转矩阵：先绕 Y（yaw），再绕 X（pitch） ---- */
+function rotate(p, yaw, pitch){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const cp=Math.cos(pitch), sp=Math.sin(pitch);
+  let x = p[0]*cy + p[2]*sy;
+  let z = -p[0]*sy + p[2]*cy;
+  let y = p[1]*cp - z*sp;
+  let z2 = p[1]*sp + z*cp;
+  return [x, y, z2];
+}
+
+function hexMix(hex, target, t){
+  const a = parseInt(hex.slice(1),16), b = parseInt(target.slice(1),16);
+  const ar=(a>>16)&255, ag=(a>>8)&255, ab=a&255;
+  const br=(b>>16)&255, bg=(b>>8)&255, bb=b&255;
+  const r=Math.round(ar+(br-ar)*t), g=Math.round(ag+(bg-ag)*t), bl=Math.round(ab+(bb-ab)*t);
+  return '#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);
+}
+
+/* ---- 绘制 ---- */
+function draw(canvas, mirror){
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+    canvas.width = Math.round(w*dpr);
+    canvas.height = Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const cx = w/2, cy = h/2 + h*0.02;
+  const base = Math.min(w,h) * 0.30;
+  const D = 4.2;
+
+  const project = function(p, mirrorFlag){
+    const persp = D / (D - p[2]);
+    const x = cx + (mirrorFlag ? -p[0] : p[0]) * base * persp;
+    const y = cy - p[1] * base * persp;
+    return {x:x, y:y, persp:persp, z:p[2]};
+  };
+
+  // 顶点世界坐标
+  const rot = TETRA.map(function(v){ return rotate(v, state.yaw, state.pitch); });
+  const pts = rot.map(function(p){ return project(p, mirror); });
+  const center = project([0,0,0], mirror);
+
+  // 同一基团成对出现时，找出重复的索引
+  const dupIdx = [];
+  for(let i=0;i<4;i++){
+    for(let j=i+1;j<4;j++){
+      if(state.groups[i] === state.groups[j]){ dupIdx.push(i); dupIdx.push(j); }
+    }
+  }
+
+  // 键
+  for(let i=0;i<4;i++){
+    const fogT = Math.max(0, Math.min(0.26, (1 - rot[i][2]) * 0.11));
+    ctx.beginPath();
+    ctx.moveTo(center.x, center.y);
+    ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.lineWidth = Math.max(3, base*0.055*pts[i].persp);
+    ctx.strokeStyle = hexMix('#cfc7b6', '#f7f5ef', fogT);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  // 原子按 z 排序，远的先画
+  const order = [0,1,2,3].sort(function(a,b){ return pts[a].z - pts[b].z; });
+
+  // 中心碳
+  const cr = base*0.21;
+  drawSphere(ctx, center.x, center.y, cr, '#5c6068', '#1f232a');
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 ' + (cr*0.95) + 'px "Noto Sans SC",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('C', center.x, center.y + cr*0.02);
+
+  for(const i of order){
+    const g = GROUPS[state.groups[i]];
+    const p = pts[i];
+    const r = base * 0.155 * g.r * p.persp;
+    const fogT = Math.max(0, Math.min(0.26, (1 - rot[i][2]) * 0.11));
+    const lit = hexMix(hexMix(g.color,'#ffffff',0.42), '#f7f5ef', fogT);
+    const drk = hexMix(g.color, '#f7f5ef', fogT);
+    drawSphere(ctx, p.x, p.y, r, lit, drk);
+
+    // 重复基团高亮
+    if(dupIdx.indexOf(i) >= 0){
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r*1.32, 0, Math.PI*2);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(194,65,12,' + (0.55 + 0.35*Math.sin(state.flash)) + ')';
+      ctx.setLineDash([5,4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 标签
+    let fs = r*0.86;
+    ctx.font = '800 ' + fs + 'px "Noto Sans SC",sans-serif';
+    const tw = ctx.measureText(g.label).width;
+    if(tw > r*1.75){ fs = fs * (r*1.75/tw); ctx.font = '800 ' + fs + 'px "Noto Sans SC",sans-serif'; }
+    ctx.fillStyle = (state.groups[i] === 'H') ? '#2a2e36' : '#ffffff';
+    ctx.fillText(g.label, p.x, p.y + r*0.03);
+  }
+}
+
+function drawSphere(ctx, x, y, r, light, dark){
+  const g = ctx.createRadialGradient(x - r*0.34, y - r*0.38, r*0.12, x, y, r*1.02);
+  g.addColorStop(0, light);
+  g.addColorStop(1, dark);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fillStyle = g;
+  ctx.fill();
+}
+
+/* =========================================================
+   重合测试：枚举正四面体的 12 种正向自转
+   ========================================================= */
+const TETRA_ROTS = (function(){
+  const mats = [];
+  // 所有 3x3 有符号置换矩阵
+  const perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  for(const pm of perms){
+    for(let sx=-1;sx<=1;sx+=2) for(let sy=-1;sy<=1;sy+=2) for(let sz=-1;sz<=1;sz+=2){
+      const M = [[0,0,0],[0,0,0],[0,0,0]];
+      M[0][pm[0]] = sx; M[1][pm[1]] = sy; M[2][pm[2]] = sz;
+      const det =
+        M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])
+      - M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])
+      + M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+      if(det !== 1) continue;
+      // 镜像占据的是"对偶"四个顶点，所以要求：把对偶顶点转到原四面体的顶点上
+      let ok = true;
+      for(const v of TETRA){
+        const d = [-v[0], v[1], v[2]];
+        const q = [M[0][0]*d[0]+M[0][1]*d[1]+M[0][2]*d[2],
+                   M[1][0]*d[0]+M[1][1]*d[1]+M[1][2]*d[2],
+                   M[2][0]*d[0]+M[2][1]*d[1]+M[2][2]*d[2]];
+        let hit = false;
+        for(const t of TETRA){
+          if(Math.hypot(q[0]-t[0],q[1]-t[1],q[2]-t[2]) < 0.01){ hit = true; break; }
+        }
+        if(!hit){ ok = false; break; }
+      }
+      if(ok) mats.push(M);
+    }
+  }
+  return mats;
+})();
+
+function superposeScore(){
+  // 镜像顶点：x 取反。找一种正向自转，让镜像的每个顶点落到原顶点上，且基团对得上
+  const mir = TETRA.map(function(v){ return [-v[0], v[1], v[2]]; });
+  let best = 0, bestPerm = null;
+  for(const M of TETRA_ROTS){
+    // 镜像经过 M 之后的坐标
+    const q = mir.map(function(v){
+      return [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],
+              M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],
+              M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+    });
+    // 每个 q 落到哪个原顶点
+    const map = q.map(function(p){
+      let bi = 0, bd = 9;
+      for(let k=0;k<4;k++){
+        const d = Math.hypot(p[0]-TETRA[k][0], p[1]-TETRA[k][1], p[2]-TETRA[k][2]);
+        if(d < bd){ bd = d; bi = k; }
+      }
+      return bi;
+    });
+    // 基团是否一致（注意：镜像的第 i 个位置带着 groups[i]）
+    let score = 0;
+    const used = {};
+    for(let i=0;i<4;i++){
+      const k = map[i];
+      if(used[k]) { score = -1; break; }
+      used[k] = true;
+      if(state.groups[i] === state.groups[k]) score++;
+    }
+    if(score > best){ best = score; bestPerm = map; }
+  }
+  return {score: best, total: 4, rots: TETRA_ROTS.length};
+}
+
+/* =========================================================
+   界面
+   ========================================================= */
+const cvA = document.getElementById('cvA');
+const cvB = document.getElementById('cvB');
+const slotsEl = document.getElementById('slots');
+const paletteEl = document.getElementById('palette');
+const verdictEl = document.getElementById('verdict');
+const vMainEl = document.getElementById('vMain');
+const vDescEl = document.getElementById('vDesc');
+
+function buildSlots(){
+  slotsEl.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const b = document.createElement('button');
+    b.className = 'slot' + (state.activeSlot === i ? ' on' : '');
+    b.innerHTML = '<span class="s-k">位置 ' + (i+1) + '</span><span class="s-v">' +
+                  GROUPS[state.groups[i]].label + '</span>';
+    b.style.borderColor = '#' + '';
+    b.onclick = function(){ state.activeSlot = i; buildSlots(); };
+    slotsEl.appendChild(b);
+  }
+}
+function buildPalette(){
+  paletteEl.innerHTML = '';
+  ORDER.forEach(function(key){
+    const g = GROUPS[key];
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = '<span class="dot" style="background:' + g.color + '"></span><span>' + g.label + '</span>';
+    b.onclick = function(){ setGroup(key); };
+    paletteEl.appendChild(b);
+  });
+}
+function setGroup(key){
+  state.groups[state.activeSlot] = key;
+  state.activeSlot = (state.activeSlot + 1) % 4;
+  buildSlots();
+  updateVerdict();
+}
+
+function updateVerdict(){
+  const set = {};
+  let dup = false;
+  state.groups.forEach(function(g){ if(set[g]) dup = true; set[g] = true; });
+
+  // 位置重复标记
+  const counts = {};
+  state.groups.forEach(function(g){ counts[g] = (counts[g]||0)+1; });
+  const slotNodes = slotsEl.querySelectorAll('.slot');
+  for(let i=0;i<4;i++){
+    if(counts[state.groups[i]] > 1) slotNodes[i].classList.add('dup');
+  }
+
+  if(!dup){
+    verdictEl.className = 'verdict yes';
+    vMainEl.textContent = '手性碳 ✓，是手性分子';
+    vDescEl.innerHTML = '四个位置挂的基团互不相同，这个碳就是手性碳。它的镜像怎么转都合不上，所以整个分子也有手性。点下面的「试着让镜像重合」，可以看到转动后最多只能对上 2 个。';
+  }else{
+    verdictEl.className = 'verdict no';
+    vMainEl.textContent = '不是手性碳，分子不手性';
+    vDescEl.innerHTML = '有两个位置挂了一样的基团（橙色虚线圈出来的那两个）。既然两个基团相同，就存在一条对称面把分子切成相等的两半，镜像能完全重合，没有手性。';
+  }
+}
+
+/* 拖拽旋转 */
+function bindDrag(canvas){
+  canvas.addEventListener('pointerdown', function(e){
+    state.drag = {x:e.clientX, y:e.clientY};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!state.drag) return;
+    const dx = e.clientX - state.drag.x;
+    const dy = e.clientY - state.drag.y;
+    state.yaw += dx * 0.011;
+    state.pitch += dy * 0.011;
+    state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch));
+    state.drag = {x:e.clientX, y:e.clientY};
+  });
+  const end = function(e){ state.drag = null; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('pointerleave', function(){ if(!state.drag) return; });
+}
+bindDrag(cvA); bindDrag(cvB);
+
+/* 按钮 */
+document.getElementById('btnSpin').onclick = function(){
+  state.spinning = !state.spinning;
+  this.textContent = '自动旋转：' + (state.spinning ? '开' : '关');
+};
+document.getElementById('btnRand').onclick = function(){
+  const keys = Object.keys(GROUPS);
+  for(let i=0;i<4;i++){
+    state.groups[i] = keys[Math.floor(Math.random()*keys.length)];
+  }
+  // 有时候故意给一套全不同的
+  if(Math.random() < 0.4){
+    const pool = keys.slice();
+    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i];pool[i]=pool[j];pool[j]=t; }
+    state.groups = pool.slice(0,4);
+  }
+  buildSlots();
+  updateVerdict();
+  verdictEl.querySelector('p').insertAdjacentHTML('beforeend','');
+};
+document.getElementById('btnReset').onclick = function(){
+  state.groups = ['H','CH3','OH','COOH'];
+  state.activeSlot = 0;
+  state.yaw = 1.4; state.pitch = -0.16;
+  buildSlots(); updateVerdict();
+  vDescEl.insertAdjacentHTML('afterbegin','');
+};
+document.getElementById('btnTry').onclick = function(){
+  const r = superposeScore();
+  const okAll = (r.score === 4);
+  if(okAll){
+    verdictEl.className = 'verdict no';
+    vMainEl.textContent = '能重合，所以不是手性分子';
+    vDescEl.innerHTML = '在 ' + r.rots + ' 种自转方式里，有一种让镜像的四个位置全部对上（4/4）。能重合说明它和镜像是一个东西，没有手性。这正是有对称面的结果。';
+  }else{
+    verdictEl.className = 'verdict yes';
+    vMainEl.textContent = '合不上：最高只对上 ' + r.score + '/4';
+    vDescEl.innerHTML = '试了 ' + r.rots + ' 种自转方式，最多只能对上 ' + r.score + ' 个位置。四个方向上的基团排布是"左手的顺序"，镜像永远是"右手的顺序"，转过来也对不上。这就是手性。';
+  }
+};
+
+/* 动画循环 */
+function loop(t){
+  state.flash = t * 0.004;
+  if(state.spinning && !state.drag) state.yaw += 0.0045;
+  draw(cvA, false);
+  draw(cvB, true);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   练习
+   ========================================================= */
+const QUIZ = [
+  {
+    f:'CH₃ − CH(OH) − COOH',
+    ans:1,
+    why:'2 号碳挂 −H、−OH、−CH₃、−COOH，四个全不同，1 个手性碳；只有一个手性中心，所以也是手性分子。这就是乳酸。'
+  },
+  {
+    f:'H₂N − CH₂ − COOH',
+    ans:0,
+    why:'这个碳上挂了两个 −H，两个一样就不是手性碳，手性碳个数为 0。没有手性碳，分子有对称面，不手性。这是甘氨酸。'
+  },
+  {
+    f:'CH₃ − CH(OH) − CH₂ − CH₃',
+    ans:1,
+    why:'2 号碳挂 −H、−OH、−CH₃、−CH₂CH₃，四个全不同，1 个手性碳。注意 −CH₃ 和 −CH₂CH₃ 是两个不同基团，别看成一样。这是 2-丁醇。'
+  },
+  {
+    f:'HOOC − CH(OH) − CH(OH) − COOH',
+    ans:3,
+    why:'两个碳各挂 −H、−OH、−COOH 和另一个碳基团，两个都是手性碳，共 2 个。但这里面有一种排布叫内消旋体，分子内部存在对称面，两半互为镜像，整体不手性。所以手性碳 2 个，分子却不手性。这是酒石酸的内消旋体。'
+  },
+  {
+    f:'CH₃ − CH = CH − CH₃（反式）',
+    ans:0,
+    why:'双键碳是 sp²，只挂三个基团，不可能是手性碳，个数为 0。反式-2-丁烯还有对称中心，两边能重合，不手性。顺反异构和手性是两码事。'
+  }
+];
+const OPTIONS = [
+  '0 个手性碳，不手性',
+  '1 个手性碳，是手性分子',
+  '2 个手性碳，是手性分子',
+  '2 个手性碳，不手性'
+];
+
+let qi = 0, answered = false;
+const qFormula = document.getElementById('qFormula');
+const optsEl = document.getElementById('opts');
+const fbEl = document.getElementById('fb');
+const btnNext = document.getElementById('btnNext');
+const qIdx = document.getElementById('qIdx');
+const dotsEl = document.getElementById('dots');
+
+function renderQuiz(){
+  answered = false;
+  const q = QUIZ[qi];
+  qFormula.textContent = q.f;
+  qIdx.textContent = '第 ' + (qi+1) + ' / ' + QUIZ.length + ' 题';
+  fbEl.className = 'fb';
+  fbEl.innerHTML = '';
+  btnNext.style.display = 'none';
+  optsEl.innerHTML = '';
+  OPTIONS.forEach(function(txt, i){
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = txt;
+    b.onclick = function(){ answer(i, b); };
+    optsEl.appendChild(b);
+  });
+  dotsEl.innerHTML = '';
+  QUIZ.forEach(function(_, i){
+    const i2 = document.createElement('i');
+    if(i <= qi) i2.className = 'on';
+    dotsEl.appendChild(i2);
+  });
+}
+function answer(i, btn){
+  if(answered) return;
+  answered = true;
+  const q = QUIZ[qi];
+  const all = optsEl.querySelectorAll('.opt');
+  all.forEach(function(b){ b.disabled = true; });
+  all[q.ans].classList.add('right');
+  if(i !== q.ans) btn.classList.add('wrong');
+
+  fbEl.className = 'fb show ' + (i === q.ans ? 'good' : 'bad');
+  fbEl.innerHTML = (i === q.ans ? '<b>对了。</b>' : '<b>再看一眼。</b>') + q.why;
+
+  btnNext.style.display = 'inline-block';
+  btnNext.textContent = (qi === QUIZ.length - 1) ? '重做一遍' : '下一题';
+}
+btnNext.onclick = function(){
+  qi = (qi + 1) % QUIZ.length;
+  renderQuiz();
+};
+
+/* =========================================================
+   标签切换 + 启动
+   ========================================================= */
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.onclick = function(){
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+    tab.classList.add('on');
+    const v = tab.dataset.view;
+    document.getElementById('view-tetra').hidden = (v !== 'tetra');
+    document.getElementById('view-quiz').hidden = (v !== 'quiz');
+    if(v === 'quiz') renderQuiz();
+    state.drag = null;
+  };
+});
+
+buildSlots();
+buildPalette();
+updateVerdict();
+renderQuiz();
+requestAnimationFrame(loop);
+window.addEventListener('resize', function(){ draw(cvA,false); draw(cvB,true); });
+</script>
+</body>
+</html>
