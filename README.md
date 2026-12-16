@@ -100,12 +100,12 @@ study-profile/
 
 ## 每个易错点固定四段
 
-- **我会怎么错**：具体的错误动作，不写粗心。
+- **坑点提醒**：这题的坑在哪，写具体的错误动作，不写粗心。
 - **正确怎么走**：能照着做的步骤。
 - **典型题**：一道原题或同类题。
 - **自测**：可验证的标准。
 
 ## 说明
 
-- 私有库。换账号要加协作者或转所有权。
-- clone：`git clone https://<PAT>@github.com/Designant119/study-profile.git`
+- 公开库，clone 直接可读：`git clone https://github.com/Designant119/study-profile.git`
+- 推送时才带 PAT：`git remote` 地址用 `https://<PAT>@github.com/...`
